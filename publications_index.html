@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Research Publications - Nagesh Yadav</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --red: #c41e2a;
+      --red-light: #f5e8e9;
+      --black: #111111;
+      --mid: #444444;
+      --light: #888888;
+      --border: #e0e0e0;
+      --bg: #ffffff;
+      --bg-off: #f9f9f9;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-weight: 300;
+      background: var(--bg);
+      color: var(--black);
+      line-height: 1.7;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: white;
+      z-index: 100;
+    }
+
+    .topbar-home {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--light);
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .topbar-home:hover {
+      color: var(--red);
+    }
+
+    .topbar-nav {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .topbar-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--light);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .topbar-link:hover {
+      color: var(--red);
+    }
+
+    .topbar-link.active {
+      color: var(--black);
+    }
+
+    /* page intro */
+    .page-intro {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 5rem 2rem 3rem;
+      border-bottom: 2px solid var(--black);
+    }
+
+    .page-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .page-tag::before {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background: var(--red);
+    }
+
+    .page-title {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--black);
+      margin-bottom: 1.5rem;
+      max-width: 600px;
+    }
+
+    .page-subtitle {
+      font-size: 1rem;
+      line-height: 1.75;
+      color: var(--mid);
+      max-width: 640px;
+      margin-bottom: 1.5rem;
+    }
+
+    .affiliation-row {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--light);
+      letter-spacing: 0.04em;
+    }
+
+    /* narrative section */
+    .narrative {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 3.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .narrative-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 1rem;
+    }
+
+    .narrative h2 {
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--black);
+      margin-bottom: 1.2rem;
+      line-height: 1.3;
+    }
+
+    .narrative p {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: var(--mid);
+      margin-bottom: 1rem;
+      max-width: 680px;
+    }
+
+    /* timeline */
+    .timeline {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      position: relative;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: calc(2rem + 20px);
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 2.5rem 0 2.5rem 4.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .timeline-item:last-child {
+      border-bottom: none;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: 12px;
+      top: 2.8rem;
+      width: 18px;
+      height: 18px;
+      background: white;
+      border: 2px solid var(--red);
+      border-radius: 50%;
+    }
+
+    .timeline-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--light);
+      margin-bottom: 0.5rem;
+    }
+
+    .timeline-venue {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--red);
+      margin-bottom: 0.6rem;
+    }
+
+    .paper-link {
+      display: block;
+      text-decoration: none;
+      transition: transform 0.15s ease;
+    }
+
+    .paper-link:hover {
+      transform: translateX(3px);
+    }
+
+    .paper-link-title {
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--black);
+      line-height: 1.3;
+      margin-bottom: 0.6rem;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+
+    .paper-link:hover .paper-link-title {
+      border-bottom-color: var(--red);
+      color: var(--red);
+    }
+
+    .paper-authors-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--mid);
+      margin-bottom: 0.8rem;
+    }
+
+    .paper-authors-line .self {
+      color: var(--black);
+      font-weight: 500;
+    }
+
+    .paper-summary {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: var(--mid);
+      max-width: 600px;
+      margin-bottom: 1rem;
+    }
+
+    .paper-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      color: var(--light);
+      padding: 0.2rem 0.6rem;
+    }
+
+    .tag.red {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .paper-link-arrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--light);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.8rem;
+      transition: color 0.2s;
+    }
+
+    .paper-link:hover .paper-link-arrow {
+      color: var(--red);
+    }
+
+    /* context box at bottom */
+    .phd-context {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 3.5rem 2rem 6rem;
+    }
+
+    .phd-context-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 1rem;
+    }
+
+    .phd-context h2 {
+      font-size: 1.2rem;
+      font-weight: 400;
+      color: var(--black);
+      margin-bottom: 1.2rem;
+    }
+
+    .phd-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+      padding: 2rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .stat-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.8rem;
+      font-weight: 500;
+      color: var(--red);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--light);
+    }
+
+    .phd-context p {
+      font-size: 0.92rem;
+      line-height: 1.8;
+      color: var(--mid);
+      max-width: 660px;
+      margin-bottom: 0.8rem;
+      margin-top: 1.5rem;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+
+      .page-intro,
+      .narrative,
+      .timeline,
+      .phd-context {
+        padding-left: 1.2rem;
+        padding-right: 1.2rem;
+      }
+
+      .timeline::before {
+        left: calc(1.2rem + 20px);
+      }
+
+      .timeline-item {
+        padding-left: 3.5rem;
+      }
+
+      .timeline-dot {
+        left: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="topbar">
+    <a href="index.html" class="topbar-home">Nagesh Yadav</a>
+    <nav class="topbar-nav">
+      <a href="index.html" class="topbar-link">About</a>
+      <a href="publications_index.html" class="topbar-link active">Research</a>
+      <a href="index.html#contact" class="topbar-link">Contact</a>
+    </nav>
+  </div>
+
+  <div class="page-intro fade-in">
+    <div class="page-tag">PhD Research · University College Dublin</div>
+    <h1 class="page-title">Research Publications</h1>
+    <p class="page-subtitle">Selected peer-reviewed publications from doctoral research at UCD, working on a wearable
+      motion capture system for post-stroke rehabilitation. Each paper solves one specific failure mode that would
+      prevent the system from working in ambulatory settings.</p>
+    <div class="affiliation-row">Complex and Adaptive Systems Laboratory · School of Computer Science and Informatics ·
+      UCD · Supervised by Prof. Chris Bleakley </div>
+  </div>
+
+  <div class="narrative fade-in">
+    <div class="narrative-label">Research arc</div>
+    <h2>Selected Publications</h2>
+  </div>
+
+  <section class="timeline">
+
+    <div class="timeline-item fade-in">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">September 2010 · iHCI · Dublin City University</div>
+      <div class="timeline-venue">4th Irish Human Computer Interaction Conference</div>
+      <a href="paper_stroke_rehab_2010.html" class="paper-link">
+        <div class="paper-link-title">Wearable Absolute 6 DOF Exercise Training System for Post Stroke Rehabilitation
+        </div>
+        <div class="paper-authors-line"><span class="self">Nagesh Yadav</span> · Chris Bleakley · Olive Lennon (Baggot
+          St Community Hospital)</div>
+        <p class="paper-summary">The founding paper of the research programme. Proposes the complete system
+          architecture: a wearable 6-DOF motion capture unit combining IMU and ultrasonic sensors, an automated exercise
+          assessment module using scale-invariant state space comparison, and a real-time audio-visual feedback loop.
+          Clinical collaboration with the Stroke Rehabilitation Unit at Baggot Street Community Hospital, Dublin 4.
+          Validates position accuracy below 5 mm and orientation error below 1.5 degrees in simulation for forearm
+          tracking.</p>
+        <div class="paper-tags">
+          <span class="tag red">System Architecture</span>
+          <span class="tag">Stroke Rehab</span>
+          <span class="tag">6-DOF Motion Capture</span>
+          <span class="tag">Ultrasonic</span>
+          <span class="tag">IMU</span>
+          <span class="tag">Biofeedback</span>
+        </div>
+        <div class="paper-link-arrow">Read paper &rarr;</div>
+      </a>
+    </div>
+
+    <div class="timeline-item fade-in">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">October 2011 · IEEE Sensors · Limerick, Ireland</div>
+      <div class="timeline-venue">IEEE Sensors Conference 2011</div>
+      <a href="paper_dual_imu_2011.html" class="paper-link">
+        <div class="paper-link-title">Two Stage Kalman Filtering for Position Estimation Using Dual Inertial Measurement
+          Units</div>
+        <div class="paper-authors-line"><span class="self">Nagesh Yadav</span> · Chris Bleakley</div>
+        <p class="paper-summary">When the ultrasonic signal is blocked, the system must estimate position from IMU dead
+          reckoning alone. This paper improves that fallback by placing two IMUs on the same rigid body and using the
+          fixed known separation between them as a geometric constraint inside an EKF. A first stage estimates
+          orientation from gyroscope and accelerometer. A second stage uses the rotation-projected inter-sensor
+          separation vector as an observation, tightening the position estimate. Around 30% improvement over standard
+          dead reckoning across circular, linear and rest motion profiles.</p>
+        <div class="paper-tags">
+          <span class="tag red">Dual IMU</span>
+          <span class="tag">Extended Kalman Filter</span>
+          <span class="tag">Dead Reckoning</span>
+          <span class="tag">Geometric Constraint</span>
+          <span class="tag">MEMS</span>
+        </div>
+        <div class="paper-link-arrow">Read paper &rarr;</div>
+      </a>
+    </div>
+
+    <div class="timeline-item fade-in">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">September 2012 · IEEE IS'12 · Sofia, Bulgaria</div>
+      <div class="timeline-venue">6th IEEE International Conference on Intelligent Systems</div>
+      <a href="paper_hybrid_bayesian_2012.html" class="paper-link">
+        <div class="paper-link-title">Hybrid Bayesian Fusion of Range-Based and Sourceless Location Estimates under
+          Varying Observability</div>
+        <div class="paper-authors-line"><span class="self">Nagesh Yadav</span> · Chris Bleakley</div>
+        <p class="paper-summary">Not all occlusion events are total. During arm movements, one or two ultrasonic ranges
+          may remain available even when full trilateration is impossible. This paper introduces a hybrid filter that
+          selectively uses an EKF (single hypothesis) when ranges are sufficient and a particle filter with Gaussian
+          mixture likelihoods (multi-hypothesis) when they are not. The Gaussian mixture correctly models the
+          ring-shaped uncertainty from partial ranging, unlike a single Gaussian. Up to 10% improvement over SCAAT and
+          24% improvement over EKF in the hardest occlusion scenarios.</p>
+        <div class="paper-tags">
+          <span class="tag red">Bayesian Fusion</span>
+          <span class="tag">Particle Filter</span>
+          <span class="tag">Gaussian Mixture</span>
+          <span class="tag">Partial Observability</span>
+          <span class="tag">Ultrasonic + IMU</span>
+        </div>
+        <div class="paper-link-arrow">Read paper &rarr;</div>
+      </a>
+    </div>
+
+    <div class="timeline-item fade-in">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">October 2014 · Sensors · MDPI · Open Access</div>
+      <div class="timeline-venue">Sensors · Vol. 14 · No. 11 · pp. 20008-20024</div>
+      <a href="paper_magnetic_distortion_2014.html" class="paper-link">
+        <div class="paper-link-title">Accurate Orientation Estimation Using AHRS under Conditions of Magnetic Distortion
+        </div>
+        <div class="paper-authors-line"><span class="self">Nagesh Yadav</span> · Chris Bleakley</div>
+        <p class="paper-summary">Orientation accuracy depends on a good magnetometer heading reference. In Irish
+          domestic and hospital environments, ferrous materials routinely corrupt this reference. This paper introduces
+          a two-indicator detection method combining magnetic dip angle deviation with scalar field strength. Dip angle
+          responds 3 to 5 seconds earlier than field strength when a ferrous object approaches, enabling earlier
+          compensation. An adaptive particle filter then uses the disturbance flag to reduce reliance on the corrupted
+          magnetometer and increase gyroscope dead reckoning weight. Under 5 degrees peak-to-peak dynamic error against
+          23 degrees uncompensated. Published in Sensors (MDPI), open access, DOI: 10.3390/s141120008.</p>
+        <div class="paper-tags">
+          <span class="tag red">Journal Paper</span>
+          <span class="tag red">Open Access</span>
+          <span class="tag">AHRS</span>
+          <span class="tag">Magnetic Distortion</span>
+          <span class="tag">Particle Filter</span>
+          <span class="tag">Dip Angle</span>
+          <span class="tag">Indoor Navigation</span>
+        </div>
+        <div class="paper-link-arrow">Read paper &rarr;</div>
+      </a>
+    </div>
+
+  </section>
+
+  <script>
+    const els = document.querySelectorAll('.fade-in');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.06 });
+    els.forEach(e => obs.observe(e));
+  </script>
+
+</body>
+
+</html>

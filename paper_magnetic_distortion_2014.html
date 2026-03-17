@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accurate Orientation Estimation Using AHRS under Magnetic Distortion - Nagesh Yadav</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #c41e2a;
+    --red-light: #f5e8e9;
+    --black: #111111;
+    --mid: #444444;
+    --light: #888888;
+    --border: #e0e0e0;
+    --bg: #ffffff;
+    --bg-off: #f9f9f9;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-weight: 300;
+    background: var(--bg);
+    color: var(--black);
+    line-height: 1.7;
+  }
+
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 100;
+  }
+
+  .topbar-home {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--light);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .topbar-home:hover { color: var(--red); }
+
+  .topbar-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--light);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .paper-header {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 5rem 2rem 3rem;
+    border-bottom: 2px solid var(--black);
+  }
+
+  .paper-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .paper-tag::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--red);
+  }
+
+  .paper-title {
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--black);
+    margin-bottom: 1.5rem;
+    max-width: 700px;
+  }
+
+  .paper-authors {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--mid);
+    margin-bottom: 0.5rem;
+  }
+
+  .paper-authors span { color: var(--black); font-weight: 500; }
+
+  .open-access-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--red);
+    color: white;
+    padding: 0.2rem 0.6rem;
+    margin-left: 0.6rem;
+  }
+
+  .paper-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1.2rem;
+  }
+
+  .meta-item { display: flex; flex-direction: column; gap: 0.2rem; }
+
+  .meta-key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--light);
+  }
+
+  .meta-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--black);
+  }
+
+  .meta-val a { color: var(--red); text-decoration: none; border-bottom: 1px solid transparent; }
+  .meta-val a:hover { border-bottom-color: var(--red); }
+
+  .paper-body {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  .section {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--black);
+    margin-bottom: 1.2rem;
+    line-height: 1.3;
+  }
+
+  .body-text {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--mid);
+    margin-bottom: 1rem;
+  }
+
+  .body-text strong { color: var(--black); font-weight: 600; }
+
+  .abstract-box {
+    background: var(--bg-off);
+    border-left: 3px solid var(--red);
+    padding: 1.5rem 2rem;
+    margin: 2.5rem 0;
+  }
+
+  .abstract-box p {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--mid);
+  }
+
+  .key-finding {
+    background: var(--red-light);
+    border-left: 3px solid var(--red);
+    padding: 1.2rem 1.5rem;
+    margin: 2rem 0;
+  }
+
+  .key-finding p {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--black);
+  }
+
+  .key-finding strong { color: var(--red); }
+
+  /* temporal sequence chart */
+  .temporal-chart {
+    background: var(--bg-off);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .temporal-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--light);
+    margin-bottom: 1rem;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+  }
+
+  .data-table thead tr { background: var(--black); color: white; }
+  .data-table thead th {
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+  }
+
+  .data-table tbody td {
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--mid);
+  }
+
+  .data-table .highlight td {
+    background: var(--red-light);
+    color: var(--black);
+    font-weight: 500;
+  }
+
+  .val-good { color: var(--red); font-weight: 500; }
+  .val-bad { color: #aaa; }
+
+  /* ferrous objects table */
+  .formula-block {
+    background: var(--bg-off);
+    border: 1px solid var(--border);
+    padding: 1.2rem 1.5rem;
+    margin: 1.5rem 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--black);
+    line-height: 1.9;
+    overflow-x: auto;
+  }
+
+  /* detection logic */
+  .logic-steps {
+    margin: 1.5rem 0;
+  }
+
+  .logic-step {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+
+  .logic-step:last-child { border-bottom: none; }
+
+  .logic-step-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: white;
+    background: var(--red);
+    padding: 0.2rem 0.5rem;
+    white-space: nowrap;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+  }
+
+  .logic-step p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--mid);
+  }
+
+  .context-block {
+    border-top: 2px solid var(--black);
+    border-bottom: 2px solid var(--black);
+    padding: 2rem 0;
+    margin: 3rem 0;
+  }
+
+  .context-block h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    color: var(--black);
+  }
+
+  .context-block p {
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: var(--mid);
+    margin-bottom: 0.8rem;
+  }
+
+  .citation-block {
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    margin-top: 4rem;
+  }
+
+  .cite-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--light);
+    margin-bottom: 0.8rem;
+  }
+
+  .cite-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    color: var(--mid);
+  }
+
+  .paper-nav {
+    border-top: 1px solid var(--border);
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .nav-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--light);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-link:hover { color: var(--red); }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 600px) {
+    .paper-header, .paper-body { padding-left: 1.2rem; padding-right: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html" class="topbar-home">Nagesh Yadav</a>
+  <span class="topbar-label">Publications</span>
+</div>
+
+<header class="paper-header fade-in">
+  <div class="paper-tag">Sensors · MDPI · 2014 · Open Access · Journal Article</div>
+  <h1 class="paper-title">Accurate Orientation Estimation Using AHRS under Conditions of Magnetic Distortion</h1>
+  <div class="paper-authors">
+    <span>Nagesh Yadav</span> · Chris Bleakley
+    <span class="open-access-badge">Open Access</span>
+  </div>
+  <div class="paper-authors" style="margin-top:0.3rem;">UCD Complex and Adaptive Systems Laboratory · School of Computer Science and Informatics · University College Dublin, Dublin 4</div>
+  <div class="paper-meta-row">
+    <div class="meta-item">
+      <span class="meta-key">Published</span>
+      <span class="meta-val">24 October 2014</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-key">Journal</span>
+      <span class="meta-val">Sensors · Vol. 14 · No. 11</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-key">DOI</span>
+      <span class="meta-val"><a href="https://doi.org/10.3390/s141120008" target="_blank">10.3390/s141120008</a></span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-key">PubMed</span>
+      <span class="meta-val">PMID 25347584 · PMC4279468</span>
+    </div>
+  </div>
+</header>
+
+<main class="paper-body">
+
+  <div class="abstract-box fade-in">
+    <p>A novel algorithm is proposed for accurate 3D orientation estimation using a low-cost AHRS (accelerometer, gyroscope and magnetometer) in the presence of magnetic field distortions caused by nearby ferrous objects. The method detects disturbances using both magnetic dip angle and field strength, then uses an adaptive particle filter to reduce reliance on the corrupted magnetometer and fall back on gyroscope dead reckoning. The algorithm achieves under 2 degrees static peak-to-peak error and under 5 degrees dynamic peak-to-peak error, significantly outperforming both gradient descent and Kalman filter methods.</p>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">01 / Why Orientation Is Hard Indoors</div>
+    <h2 class="section-title">The Magnetometer Problem in Real Buildings</h2>
+    <p class="body-text">An AHRS estimates 3D orientation by combining gyroscope angular velocity integration with reference vector measurements: gravity from the accelerometer and Earth's magnetic field from the magnetometer. Gravity is reliable as long as accelerations are small. The magnetic field is the problem.</p>
+    <p class="body-text">In an ideal outdoor environment, the Earth's horizontal magnetic field points toward magnetic North with predictable dip angle and strength. In an Irish home or hospital ward, the field is distorted by steel door frames, reinforced concrete, radiators, speakers, kitchen appliances and electrical equipment. Any of these can deflect the apparent North direction by tens of degrees within a matter of centimetres.</p>
+    <p class="body-text">For a wearable rehabilitation system, this is a serious issue. A patient performing sit-to-stand exercises in their living room is likely to be within arm's reach of exactly these kinds of materials. If the magnetometer corrupts the heading estimate, the entire kinematic chain built on top of it is wrong.</p>
+
+    <div class="key-finding fade-in">
+      <p><strong>The key experimental finding:</strong> when a ferrous object moves toward a static magnetometer, the heading estimate is affected first (around t=12 seconds), the magnetic dip angle is affected second (around t=15 seconds), and the scalar field strength registers a clear anomaly last (around t=17 seconds). An algorithm that only watches field strength will be 5 seconds late. Combined detection using dip angle cuts this gap significantly.</p>
+    </div>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">02 / Detection</div>
+    <h2 class="section-title">Catching Disturbance Earlier with Dip Angle</h2>
+    <p class="body-text">The magnetic dip angle is the angle between Earth's field lines and the horizontal surface. At any location it has a known expected value that can be looked up from the World Magnetic Model. Deviations from this expected value indicate a distorting object nearby, even before the scalar field strength shows a significant change.</p>
+
+    <div class="logic-steps fade-in">
+      <div class="logic-step">
+        <div class="logic-step-tag">Check 1</div>
+        <p>Primary check: compare current field strength to calibration threshold. Threshold set over a 5-second rest in a magnetically clean environment. Immediate detection when a strongly magnetic object is present.</p>
+      </div>
+      <div class="logic-step">
+        <div class="logic-step-tag">Check 2</div>
+        <p>If accelerometer is in quasi-static range, derive dip angle from the dot product of gravity vector and magnetic field vector. Compare to expected dip angle from World Magnetic Model.</p>
+      </div>
+      <div class="logic-step">
+        <div class="logic-step-tag">Disturbance flag</div>
+        <p>If deviation in dip angle exceeds the noise floor calibrated at rest, flag as disturbance. This catches slow-moving or distant ferrous objects that have negligible effect on scalar strength but already measurably affect direction.</p>
+      </div>
+    </div>
+
+    <div class="formula-block">
+Dip angle:
+  theta_dip = pi/2 - arccos( g_vec · m_vec )
+
+  where g_vec = gravity direction from accelerometer (normalised)
+        m_vec = magnetic field direction from magnetometer (normalised)
+
+Disturbance detection:
+  sigma_dip = deviation of theta_dip from expected (from WMM)
+  if sigma_dip > sigma_calib  →  DISTURBANCE DETECTED
+
+Weighting under disturbance:
+  k = 1 / floor( sigma_delta_theta / sigma_dip )
+  q_meas = k * q_mag + (1 - k) * q_gyro_dead_reckoning
+    </div>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">03 / Estimation</div>
+    <h2 class="section-title">Particle Filter with Adaptive Cost Function</h2>
+    <p class="body-text">A particle filter is used rather than an EKF for two reasons. First, the orientation state space on SO(3) is nonlinear and the particle filter makes no linearisation approximation. Second, with no assumption on noise distribution, the particle filter handles the non-Gaussian disturbance errors more robustly.</p>
+    <p class="body-text">State is represented as a unit quaternion to avoid gimbal lock. Gyroscope readings propagate particles forward. The key adaptation is in the cost function and the variance parameter governing particle spread during resampling.</p>
+    <p class="body-text">Under no disturbance, quasi-static conditions: cost function uses both accelerometer inclination and magnetometer heading. Under no disturbance, fast motion: cost function uses magnetometer heading and WMM dip angle (ignoring corrupted accelerometer). Under detected disturbance: magnetometer heading is de-weighted via k, and gyroscope dead reckoning carries most of the heading estimate. Variance parameter also increases, spreading particles to capture heading uncertainty until the disturbance passes.</p>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">04 / Results</div>
+    <h2 class="section-title">Static Objects, Moving Objects, High Acceleration</h2>
+    <p class="body-text">Experiments used a nine-axis Shimmer sensor (accelerometer, gyroscope, magnetometer) sampled at 200 Hz with a 50 Hz low-pass filter. Tests conducted in a standard indoor office environment at UCD, with ferrous objects including a metallic can, a portable hard drive and a PC speaker.</p>
+
+    <table class="data-table fade-in">
+      <thead>
+        <tr>
+          <th>Distortion Object</th>
+          <th>Magnetic Flux (Gauss)</th>
+          <th>RMS Error - Proposed</th>
+          <th>RMS Error - Uncompensated</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>None</td>
+          <td>0.49</td>
+          <td class="val-good">0.4 deg</td>
+          <td>0.5 deg</td>
+        </tr>
+        <tr>
+          <td>Metallic can</td>
+          <td>0.55</td>
+          <td class="val-good">1.5 deg</td>
+          <td class="val-bad">5.4 deg</td>
+        </tr>
+        <tr>
+          <td>Portable HDD</td>
+          <td>1.15</td>
+          <td class="val-good">2.8 deg</td>
+          <td class="val-bad">7.2 deg</td>
+        </tr>
+        <tr class="highlight">
+          <td>Speaker (strong)</td>
+          <td>5.4</td>
+          <td class="val-good">3.0 deg</td>
+          <td class="val-bad">10.5 deg</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table class="data-table fade-in">
+      <thead>
+        <tr>
+          <th>Estimation Method</th>
+          <th>Peak-to-Peak Error</th>
+          <th>RMS Error</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="highlight">
+          <td>Proposed (this paper)</td>
+          <td class="val-good">5 deg</td>
+          <td class="val-good">3.4 deg</td>
+        </tr>
+        <tr>
+          <td>Gradient descent (Madgwick)</td>
+          <td>10 deg</td>
+          <td>6 deg</td>
+        </tr>
+        <tr>
+          <td>Kalman filter (Roetenberg)</td>
+          <td>12 deg</td>
+          <td>9.26 deg</td>
+        </tr>
+        <tr>
+          <td>Uncompensated AHRS</td>
+          <td>23 deg</td>
+          <td>15.4 deg</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="body-text">Under high acceleration (tested at 3 g, typical of sit-to-stand movements), the proposed approach shows 2 degree error against 5 degrees for the Veltink/Luinge accelerometer autocalibration approach. At the other extreme, in the static case with a moving ferrous object 1 cm away, the uncompensated approach drifts to 14 degrees while dead reckoning drifts at 10 degrees per minute; the proposed algorithm holds under 5 degrees throughout.</p>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">05 / Bigger Picture</div>
+    <h2 class="section-title">Closing the Remaining Gap in Indoor Motion Capture</h2>
+    <p class="body-text">The 2010 and 2011 papers established the system architecture and showed that dead reckoning accuracy could be meaningfully improved. The 2012 paper showed how to handle partial occlusion in the ranging subsystem. This 2014 paper addresses the last major unsolved problem: what to do when the orientation reference itself is corrupted.</p>
+    <p class="body-text">Together these four papers trace a coherent engineering effort to build a complete, clinically deployable wearable motion capture system. Each one addresses a different failure mode that would make the system unreliable in a real domestic environment. Magnetic distortion was in some ways the hardest because it is invisible, spatially variable, and present everywhere indoors to some degree.</p>
+
+    <div class="context-block">
+      <h3>Why dip angle matters and what comes next</h3>
+      <p>The insight that dip angle is a faster indicator than scalar field strength is the central technical contribution of this paper. It shifts detection from measuring how much the field has changed in magnitude to measuring how much it has changed in direction. Direction changes propagate outward from a distorting object more quickly than magnitude changes, which is why dip angle gives earlier warning.</p>
+      <p>The authors note that future work could use the pair of magnetic strength and dip angle measurements to construct a spatial map of distortion regions, which would enable correction based on position rather than just online detection. This extension would close the loop between the positioning subsystem (from the earlier papers) and the orientation subsystem.</p>
+    </div>
+  </div>
+
+  <div class="citation-block fade-in">
+    <div class="cite-label">Citation</div>
+    <div class="cite-text">
+      Yadav, N. and Bleakley, C. (2014). Accurate Orientation Estimation Using AHRS under Conditions of Magnetic Distortion. <em>Sensors</em>, 14(11), 20008-20024.<br>
+      DOI: <a href="https://doi.org/10.3390/s141120008" style="color:var(--red);" target="_blank">10.3390/s141120008</a> &nbsp;·&nbsp;
+      PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/25347584/" style="color:var(--red);" target="_blank">25347584</a> &nbsp;·&nbsp;
+      PMC: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4279468/" style="color:var(--red);" target="_blank">PMC4279468</a><br>
+      UCD Research Repository: <a href="http://hdl.handle.net/10197/7081" style="color:var(--red);" target="_blank">hdl.handle.net/10197/7081</a>
+    </div>
+  </div>
+
+</main>
+
+<nav class="paper-nav">
+  <a href="paper_hybrid_bayesian_2012.html" class="nav-link">&larr; Previous paper</a>
+  <a href="index.html#publications" class="nav-link">All publications &rarr;</a>
+</nav>
+
+<script>
+  const els = document.querySelectorAll('.fade-in');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  els.forEach(e => obs.observe(e));
+</script>
+
+</body>
+</html>

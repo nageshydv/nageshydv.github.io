@@ -135,6 +135,14 @@ section { padding: 7rem 3rem; position: relative; }
 .pub-item:hover { background: var(--bg-elevated); margin: 0 -1rem; padding: 1.25rem 1rem; }
 .pub-year { font-family: var(--mono); font-size: 0.68rem; color: var(--gold); letter-spacing: 1px; padding-top: 0.2rem; min-width: 48px; }
 .pub-title { font-size: 0.88rem; color: var(--text-primary); line-height: 1.55; font-weight: 400; }
+.pub-title a { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; transition: color 0.25s, border-color 0.25s; }
+.pub-title a:hover { color: var(--blue); border-bottom-color: var(--blue); }
+.pub-item-linked { cursor: pointer; }
+.pub-arrow { display: none; font-size: 0.7rem; color: var(--text-muted); margin-top: 0.35rem; font-family: var(--mono); letter-spacing: 0.5px; transition: color 0.25s; }
+.pub-item:has(a):hover .pub-arrow { display: block; color: var(--blue); }
+.pub-research-link { margin-top: 2.5rem; }
+.edu-research-link { display: inline-block; margin-top: 1rem; font-family: var(--mono); font-size: 0.65rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); text-decoration: none; border-bottom: 1px solid var(--border); padding-bottom: 1px; transition: color 0.25s, border-color 0.25s; }
+.edu-research-link:hover { color: var(--blue); border-color: var(--blue); }
 .pub-venue { font-size: 0.74rem; color: var(--text-muted); font-style: italic; margin-top: 0.2rem; }
 
 /* CREDENTIALS */
@@ -284,9 +292,13 @@ footer { padding: 2.5rem 3rem; border-top: 1px solid var(--border); display: fle
     <div class="pub-item"><div class="pub-year">2020</div><div><div class="pub-title">Mitigating Vocabulary Mismatch on Multi-domain Corpus using Word Embeddings and Thesaurus</div><div class="pub-venue">NLPinAI 2020</div></div></div>
     <div class="pub-item"><div class="pub-year">2017</div><div><div class="pub-title">Note Highlights: Surfacing Relevant Concepts from Unstructured Data for Health Professionals</div><div class="pub-venue">IEEE ICHI 2017</div></div></div>
     <div class="pub-item"><div class="pub-year">2016</div><div><div class="pub-title">Fast calibration of a 9-DOF IMU using a 3 DOF position tracker and a semi-random motion sequence</div><div class="pub-venue">Elsevier Measurement</div></div></div>
-    <div class="pub-item"><div class="pub-year">2014</div><div><div class="pub-title">Accurate IMU-Based Orientation Estimation Under Conditions of Magnetic Distortion</div><div class="pub-venue">Sensors</div></div></div>
-    <div class="pub-item"><div class="pub-year">2012</div><div><div class="pub-title">Hybrid Bayesian Fusion of Range-based and Sourceless Location Estimates Under Varying Observability</div><div class="pub-venue">IEEE Intelligent Systems</div></div></div>
-    <div class="pub-item"><div class="pub-year">2011</div><div><div class="pub-title">Two Stage Kalman Filtering for Position Estimation using Dual Inertial Measurement Units</div><div class="pub-venue">IEEE Sensors</div></div></div>
+    <div class="pub-item pub-item-linked"><div class="pub-year">2014</div><div><div class="pub-title"><a href="paper_magnetic_distortion_2014.html" target="_blank" rel="noopener">Accurate IMU-Based Orientation Estimation Under Conditions of Magnetic Distortion</a></div><div class="pub-venue">Sensors &middot; MDPI &middot; Open Access</div><div class="pub-arrow">Read paper &rarr;</div></div></div>
+    <div class="pub-item pub-item-linked"><div class="pub-year">2012</div><div><div class="pub-title"><a href="paper_hybrid_bayesian_2012.html" target="_blank" rel="noopener">Hybrid Bayesian Fusion of Range-based and Sourceless Location Estimates Under Varying Observability</a></div><div class="pub-venue">IEEE Intelligent Systems IS'12 &middot; Sofia</div><div class="pub-arrow">Read paper &rarr;</div></div></div>
+    <div class="pub-item pub-item-linked"><div class="pub-year">2011</div><div><div class="pub-title"><a href="paper_dual_imu_2011.html" target="_blank" rel="noopener">Two Stage Kalman Filtering for Position Estimation using Dual Inertial Measurement Units</a></div><div class="pub-venue">IEEE Sensors 2011 &middot; Limerick, Ireland</div><div class="pub-arrow">Read paper &rarr;</div></div></div>
+    <div class="pub-item pub-item-linked"><div class="pub-year">2010</div><div><div class="pub-title"><a href="paper_stroke_rehab_2010.html" target="_blank" rel="noopener">Wearable Absolute 6 DOF Exercise Training System for Post Stroke Rehabilitation</a></div><div class="pub-venue">4th Irish HCI Conference &middot; Dublin City University</div><div class="pub-arrow">Read paper &rarr;</div></div></div>
+  </div>
+  <div class="pub-research-link reveal">
+    <a href="publications_index.html" target="_blank" rel="noopener" class="btn-secondary">View PhD research overview <svg width="13" height="13" viewBox="0 0 16 16" fill="none" style="margin-left:2px"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </div>
 </section>
 <div class="divider"></div>
@@ -302,7 +314,7 @@ footer { padding: 2.5rem 3rem; border-top: 1px solid var(--border); display: fle
 <section class="education">
   <div class="reveal"><span class="section-label">Education</span><h2 class="section-heading">Academic background</h2></div>
   <div class="edu-grid reveal">
-    <div class="edu-card"><div class="edu-degree">Ph.D.</div><div class="edu-field">Computer Science</div><div class="edu-school">University College Dublin, Ireland, 2013</div></div>
+    <div class="edu-card"><div class="edu-degree">Ph.D.</div><div class="edu-field">Computer Science</div><div class="edu-school">University College Dublin, Ireland, 2013</div><a href="publications_index.html" target="_blank" rel="noopener" class="edu-research-link">View PhD publications &rarr;</a></div>
     <div class="edu-card"><div class="edu-degree">M.Tech</div><div class="edu-field">Intelligent Systems, Information Technology</div><div class="edu-school">IIIT Allahabad, India</div></div>
     <div class="edu-card"><div class="edu-degree">B.Tech</div><div class="edu-field">Computer Science</div><div class="edu-school">VBS Purvanchal University, India</div></div>
   </div>
@@ -312,7 +324,7 @@ footer { padding: 2.5rem 3rem; border-top: 1px solid var(--border); display: fle
 <section class="contact" id="contact">
   <div class="reveal"><span class="section-label">Say hello</span><h2 class="section-heading">Let's talk</h2><p class="section-desc">Whether it's about a collaboration, a role, or just a conversation about something interesting.</p>
     <div class="contact-links">
-      <a href="mailto:nageshydv@gmail.com" class="btn-primary">Email me <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="/cdn-cgi/l/email-protection#2b454a4c4e5843524f5d6b4c464a424705484446" class="btn-primary">Email me <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <a href="https://www.linkedin.com/in/nageshyadav" target="_blank" rel="noopener" class="btn-secondary">LinkedIn</a>
       <a href="https://github.com/nageshydv" target="_blank" rel="noopener" class="btn-secondary">GitHub</a>
     </div>
@@ -324,17 +336,20 @@ footer { padding: 2.5rem 3rem; border-top: 1px solid var(--border); display: fle
   <div class="footer-links">
     <a href="https://www.linkedin.com/in/nageshyadav" target="_blank">LinkedIn</a>
     <a href="https://github.com/nageshydv" target="_blank">GitHub</a>
-    <a href="mailto:nageshydv@gmail.com">Email</a>
+    <a href="/cdn-cgi/l/email-protection#432d222426302b3a273503242e222a2f6d202c2e">Email</a>
   </div>
 </footer>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 const observer = new IntersectionObserver((entries) => { entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } }); }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 const timelineItems = document.querySelectorAll('.timeline-item');
 const tlObserver = new IntersectionObserver((entries) => { entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.style.opacity = '1'; entry.target.style.transform = 'translateY(0)'; tlObserver.unobserve(entry.target); } }); }, { threshold: 0.1 });
 timelineItems.forEach((item, i) => { item.style.opacity = '0'; item.style.transform = 'translateY(20px)'; item.style.transition = `all 0.7s ${0.1*i}s cubic-bezier(0.16, 1, 0.3, 1)`; tlObserver.observe(item); });
-window.addEventListener('scroll', () => { const nav = document.querySelector('nav'); if (window.pageYOffset > 100) { nav.style.padding = '0.8rem 3rem'; } else { nav.style.padding = '1.2rem 3rem'; } });
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY > 60;
+  document.querySelector('nav').style.padding = scrolled ? '0.75rem 3rem' : '1.2rem 3rem';
+});
 </script>
 </body>
 </html>

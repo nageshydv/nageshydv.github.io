@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Stage Kalman Filtering for Position Estimation - Nagesh Yadav</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #c41e2a;
+    --red-light: #f5e8e9;
+    --black: #111111;
+    --mid: #444444;
+    --light: #888888;
+    --border: #e0e0e0;
+    --bg: #ffffff;
+    --bg-off: #f9f9f9;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-weight: 300;
+    background: var(--bg);
+    color: var(--black);
+    line-height: 1.7;
+  }
+
+  /* top bar */
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 100;
+  }
+
+  .topbar-home {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--light);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .topbar-home:hover { color: var(--red); }
+
+  .topbar-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--light);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* header */
+  .paper-header {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 5rem 2rem 3rem;
+    border-bottom: 2px solid var(--black);
+  }
+
+  .paper-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .paper-tag::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--red);
+  }
+
+  .paper-title {
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--black);
+    margin-bottom: 1.5rem;
+    max-width: 700px;
+  }
+
+  .paper-authors {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--mid);
+    margin-bottom: 0.5rem;
+  }
+
+  .paper-authors span {
+    color: var(--black);
+    font-weight: 500;
+  }
+
+  .paper-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1.2rem;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .meta-key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--light);
+  }
+
+  .meta-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--black);
+  }
+
+  .meta-val a {
+    color: var(--red);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+
+  .meta-val a:hover { border-bottom-color: var(--red); }
+
+  /* body content */
+  .paper-body {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  .section {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--black);
+    margin-bottom: 1.2rem;
+    line-height: 1.3;
+  }
+
+  .body-text {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--mid);
+    margin-bottom: 1rem;
+  }
+
+  .body-text strong { color: var(--black); font-weight: 600; }
+
+  /* abstract box */
+  .abstract-box {
+    background: var(--bg-off);
+    border-left: 3px solid var(--red);
+    padding: 1.5rem 2rem;
+    margin: 2.5rem 0;
+  }
+
+  .abstract-box p {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--mid);
+  }
+
+  /* key finding */
+  .key-finding {
+    background: var(--red-light);
+    border-left: 3px solid var(--red);
+    padding: 1.2rem 1.5rem;
+    margin: 2rem 0;
+  }
+
+  .key-finding p {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--black);
+  }
+
+  .key-finding strong { color: var(--red); }
+
+  /* data table */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  .data-table thead tr {
+    background: var(--black);
+    color: white;
+  }
+
+  .data-table thead th {
+    padding: 0.7rem 1rem;
+    text-align: left;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+  }
+
+  .data-table tbody td {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--mid);
+  }
+
+  .data-table tbody tr:last-child td { border-bottom: none; }
+
+  .data-table .highlight td {
+    background: var(--red-light);
+    color: var(--black);
+    font-weight: 500;
+  }
+
+  .data-table .val-good { color: var(--red); font-weight: 500; }
+
+  /* formula */
+  .formula-block {
+    background: var(--bg-off);
+    border: 1px solid var(--border);
+    padding: 1.2rem 1.5rem;
+    margin: 1.5rem 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--black);
+    line-height: 1.9;
+    overflow-x: auto;
+  }
+
+  /* diagram */
+  .diagram-wrap {
+    margin: 2rem 0;
+    border: 1px solid var(--border);
+    padding: 2rem;
+    background: var(--bg-off);
+    text-align: center;
+  }
+
+  .diagram-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--light);
+    margin-top: 1rem;
+  }
+
+  /* context block */
+  .context-block {
+    border-top: 2px solid var(--black);
+    border-bottom: 2px solid var(--black);
+    padding: 2rem 0;
+    margin: 3rem 0;
+  }
+
+  .context-block h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    color: var(--black);
+  }
+
+  .context-block p {
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: var(--mid);
+  }
+
+  /* cite */
+  .citation-block {
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    margin-top: 4rem;
+  }
+
+  .cite-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--light);
+    margin-bottom: 0.8rem;
+  }
+
+  .cite-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    color: var(--mid);
+  }
+
+  /* nav footer */
+  .paper-nav {
+    border-top: 1px solid var(--border);
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .nav-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--light);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 0.2s;
+  }
+
+  .nav-link:hover { color: var(--red); }
+
+  /* fade in */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 600px) {
+    .paper-header, .paper-body { padding-left: 1.2rem; padding-right: 1.2rem; }
+    .paper-meta-row { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html" class="topbar-home">Nagesh Yadav</a>
+  <span class="topbar-label">Publications</span>
+</div>
+
+<header class="paper-header fade-in">
+  <div class="paper-tag">IEEE Sensors 2011 · Conference Paper</div>
+  <h1 class="paper-title">Two Stage Kalman Filtering for Position Estimation Using Dual Inertial Measurement Units</h1>
+  <div class="paper-authors"><span>Nagesh Yadav</span> · Chris Bleakley</div>
+  <div class="paper-authors" style="margin-top:0.3rem;">UCD Complex and Adaptive Systems Laboratory · School of Computer Science and Informatics · University College Dublin</div>
+  <div class="paper-meta-row">
+    <div class="meta-item">
+      <span class="meta-key">Published</span>
+      <span class="meta-val">28 October 2011</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-key">Conference</span>
+      <span class="meta-val">IEEE Sensors 2011 · Limerick, Ireland</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-key">DOI</span>
+      <span class="meta-val"><a href="https://doi.org/10.1109/ICSENS.2011.6127064" target="_blank">10.1109/ICSENS.2011.6127064</a></span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-key">Funding</span>
+      <span class="meta-val">SFI-EEDSP · Grant 07/SRC/I1169</span>
+    </div>
+  </div>
+</header>
+
+<main class="paper-body">
+
+  <div class="abstract-box fade-in">
+    <p>A two-stage Kalman filter algorithm is proposed for processing IMU data to obtain accurate position estimates over short periods. The approach introduces a novel sensor placement strategy using two spatially separated IMUs on a single rigid body. An Extended Kalman Filter incorporates the fixed inter-sensor separation as a geometric constraint, improving position accuracy by around 30% over conventional dead reckoning.</p>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">01 / Background</div>
+    <h2 class="section-title">The Dead Reckoning Problem</h2>
+    <p class="body-text">IMUs are inexpensive and self-contained, making them attractive for position and orientation tracking in applications ranging from rehabilitation to robotics. The trouble is that position is computed by double-integrating accelerometer data, which means any noise or bias in the measurement accumulates fast. After a few seconds, the estimates drift enough to become useless.</p>
+    <p class="body-text">This paper sits at a particular point in a longer research arc. The group at UCD was building a wearable motion capture system for stroke rehabilitation, one that combined ultrasonic ranging with inertial sensing. IMUs would fill in the gaps when the ultrasonic line of sight was broken. To make that work, the IMU-only dead reckoning period needed to be as accurate as possible.</p>
+    <p class="body-text">Previous work placed a single IMU on the body segment and accepted the resulting drift. The question here was: what if you placed two IMUs on the same rigid body, separated by a known distance, and used that geometric constraint to cross-check and correct the two independent position estimates?</p>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">02 / Approach</div>
+    <h2 class="section-title">Two IMUs, One Rigid Body, One Constraint</h2>
+    <p class="body-text">The sensor placement strategy is the central idea. Two IMUs (S1 and S2) are fixed to the same rigid body in a body-fixed frame, so their relative 3D separation and relative orientation cannot change. This is a hard geometric constraint that the filter can exploit.</p>
+
+    <div class="diagram-wrap fade-in">
+      <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" style="max-width:460px; width:100%;">
+        <!-- rigid body -->
+        <rect x="80" y="70" width="340" height="60" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="1.5"/>
+        <!-- S1 -->
+        <circle cx="140" cy="100" r="22" fill="white" stroke="#c41e2a" stroke-width="2"/>
+        <text x="140" y="105" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" fill="#c41e2a">S1</text>
+        <!-- S2 -->
+        <circle cx="360" cy="100" r="22" fill="white" stroke="#111" stroke-width="2"/>
+        <text x="360" y="105" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" fill="#111">S2</text>
+        <!-- separation arrow -->
+        <line x1="162" y1="100" x2="338" y2="100" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+        <polygon points="338,96 346,100 338,104" fill="#888"/>
+        <polygon points="162,96 154,100 162,104" fill="#888"/>
+        <text x="250" y="92" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#888">known separation d</text>
+        <!-- OB label -->
+        <text x="250" y="148" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#444">body-fixed frame O_B</text>
+        <!-- global frame -->
+        <line x1="20" y1="170" x2="60" y2="170" stroke="#111" stroke-width="1.5"/>
+        <polygon points="58,166 66,170 58,174" fill="#111"/>
+        <line x1="20" y1="170" x2="20" y2="130" stroke="#111" stroke-width="1.5"/>
+        <polygon points="16,132 20,124 24,132" fill="#111"/>
+        <text x="68" y="174" font-family="JetBrains Mono,monospace" font-size="9" fill="#444">X (O_G)</text>
+        <text x="24" y="122" font-family="JetBrains Mono,monospace" font-size="9" fill="#444">Z</text>
+      </svg>
+      <div class="diagram-label">Sensor placement: dual IMUs on a single rigid body with fixed known separation</div>
+    </div>
+
+    <p class="body-text">Processing happens in two stages. In the first, orientation is estimated in the global frame by integrating gyroscope angular velocity and correcting with accelerometer during quasi-static phases. This is the standard approach, building on prior work by Luinge and Veltink.</p>
+    <p class="body-text">In the second stage, the corrected orientation from stage one is used to rotate the body-fixed inter-sensor separation vector into the global frame. This gives an observation vector that constrains the two independent dead reckoning position estimates. An EKF then fuses these.</p>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">03 / Algorithm</div>
+    <h2 class="section-title">State Space Formulation</h2>
+    <p class="body-text">The state vector for the position filter holds position, velocity and acceleration along each axis.</p>
+
+    <div class="formula-block">
+S = [ xi  vxi  axi  yi  vyi  ayi ]'
+
+State transition (constant acceleration model):
+IA = [ 1   t   t²/2 ]
+     [ 0   1   t    ]
+     [ 0   0   1    ]
+
+Observation vector h:
+h = [ xi - xi-1,  yi - yi-1,  zi - zi-1,  ||separation||  ]'
+    where separation = R_n * d_body
+
+H(i,j) = dh_i / dS_j   (Jacobian, linearises nonlinear constraint)
+    </div>
+
+    <p class="body-text">The observation vector comes from projecting the known body-frame separation vector into global coordinates using the rotation matrix from stage one. The Euclidean norm of the projected separation provides the fourth constraint. Because this is nonlinear in the state, the Jacobian is computed to get the linearised measurement matrix H for the EKF update.</p>
+
+    <div class="key-finding fade-in">
+      <p><strong>Key insight:</strong> the inter-sensor separation is a physical constant that acts as a ruler the filter can always check against. When the two dead reckoning estimates begin to drift apart in an inconsistent way, the EKF correction pulls them back toward geometrically plausible positions. The constraint is most effective when the sensors are well-separated, with accuracy levelling off beyond roughly 0.5 m due to measurement noise limits.</p>
+    </div>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">04 / Results</div>
+    <h2 class="section-title">Around 30% Improvement Over Dead Reckoning</h2>
+    <p class="body-text">The algorithm was tested over 10,000 simulation iterations of 30-second movements at 2 m/s with a 50 Hz data rate, covering circular motion, linear motion and rest. Experimental validation used the Shimmer platform with a Freescale MMA7361 MEMS accelerometer moving in a rectangular trajectory.</p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Motion Type</th>
+          <th>Error - Dead Reckoning (m)</th>
+          <th>Error - Proposed KF (m)</th>
+          <th>Improvement</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Circular</td>
+          <td>0.78</td>
+          <td>0.57</td>
+          <td class="val-good">26.9%</td>
+        </tr>
+        <tr>
+          <td>Linear</td>
+          <td>0.79</td>
+          <td>0.55</td>
+          <td class="val-good">30.9%</td>
+        </tr>
+        <tr class="highlight">
+          <td>Rest</td>
+          <td>0.76</td>
+          <td>0.52</td>
+          <td class="val-good">31.5%</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="body-text">Compared to simply averaging two independent single-IMU dead reckoning tracks, the constrained EKF is consistently better. The results confirm that the geometric constraint carries real information beyond what either sensor alone provides.</p>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">05 / Bigger Picture</div>
+    <h2 class="section-title">Where This Fits</h2>
+    <p class="body-text">This paper solves one specific subproblem: how to get the most out of IMU-only dead reckoning during short occlusion windows in a hybrid ultrasonic-inertial tracking system. The 30% improvement is modest in absolute terms, but in an application like post-stroke rehabilitation where a patient's limb position needs to be tracked within a few centimetres, it matters.</p>
+    <p class="body-text">The technique is also computationally practical. The EKF runs at 50 Hz on the sensor platform without needing external infrastructure. The constraint-based observation approach generalises easily to other rigid body configurations.</p>
+
+    <div class="context-block">
+      <h3>Connection to the PhD research programme</h3>
+      <p>This paper is one piece of a system-level effort at UCD to build wearable motion capture for stroke patients. The IMU dead reckoning work described here was designed specifically to maintain tracking quality during the periods when ultrasonic ranging loses line of sight. The companion work addressed how to fuse the two subsystems under varying observability, and what to do when the magnetometer heading reference is corrupted by indoor environments. Together they form an approach to robust, low-cost 6-DOF tracking that does not depend on GPS or ideal laboratory conditions.</p>
+    </div>
+  </div>
+
+  <div class="citation-block fade-in">
+    <div class="cite-label">Citation</div>
+    <div class="cite-text">
+      Yadav, N. and Bleakley, C. (2011). Two Stage Kalman Filtering for Position Estimation Using Dual Inertial Measurement Units. In <em>IEEE Sensors 2011</em>, Limerick, Ireland, 28-31 October, pp. 1433-1436.<br>
+      DOI: <a href="https://doi.org/10.1109/ICSENS.2011.6127064" style="color:var(--red);" target="_blank">10.1109/ICSENS.2011.6127064</a><br>
+      UCD Research Repository: <a href="http://hdl.handle.net/10197/3862" style="color:var(--red);" target="_blank">hdl.handle.net/10197/3862</a>
+    </div>
+  </div>
+
+</main>
+
+<nav class="paper-nav">
+  <a href="index.html#publications" class="nav-link">Back to publications</a>
+  <a href="paper_hybrid_bayesian_2012.html" class="nav-link">Next paper &rarr;</a>
+</nav>
+
+<script>
+  const els = document.querySelectorAll('.fade-in');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  els.forEach(e => obs.observe(e));
+</script>
+
+</body>
+</html>

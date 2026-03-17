@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wearable 6-DOF Exercise Training for Stroke Rehabilitation - Nagesh Yadav</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #c41e2a;
+    --red-light: #f5e8e9;
+    --black: #111111;
+    --mid: #444444;
+    --light: #888888;
+    --border: #e0e0e0;
+    --bg: #ffffff;
+    --bg-off: #f9f9f9;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-weight: 300;
+    background: var(--bg);
+    color: var(--black);
+    line-height: 1.7;
+  }
+
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 100;
+  }
+
+  .topbar-home {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--light);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .topbar-home:hover { color: var(--red); }
+
+  .topbar-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--light);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .paper-header {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 5rem 2rem 3rem;
+    border-bottom: 2px solid var(--black);
+  }
+
+  .paper-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .paper-tag::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--red);
+  }
+
+  .paper-title {
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--black);
+    margin-bottom: 1.5rem;
+    max-width: 700px;
+  }
+
+  .paper-authors {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--mid);
+    margin-bottom: 0.5rem;
+  }
+
+  .paper-authors span { color: var(--black); font-weight: 500; }
+
+  .paper-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1.2rem;
+  }
+
+  .meta-item { display: flex; flex-direction: column; gap: 0.2rem; }
+
+  .meta-key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--light);
+  }
+
+  .meta-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--black);
+  }
+
+  .meta-val a { color: var(--red); text-decoration: none; border-bottom: 1px solid transparent; }
+  .meta-val a:hover { border-bottom-color: var(--red); }
+
+  .paper-body {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  .section {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--black);
+    margin-bottom: 1.2rem;
+    line-height: 1.3;
+  }
+
+  .body-text {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--mid);
+    margin-bottom: 1rem;
+  }
+
+  .body-text strong { color: var(--black); font-weight: 600; }
+
+  .abstract-box {
+    background: var(--bg-off);
+    border-left: 3px solid var(--red);
+    padding: 1.5rem 2rem;
+    margin: 2.5rem 0;
+  }
+
+  .abstract-box p {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--mid);
+  }
+
+  .key-finding {
+    background: var(--red-light);
+    border-left: 3px solid var(--red);
+    padding: 1.2rem 1.5rem;
+    margin: 2rem 0;
+  }
+
+  .key-finding p {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--black);
+  }
+
+  .key-finding strong { color: var(--red); }
+
+  /* system components */
+  .system-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .system-card {
+    border: 1px solid var(--border);
+    padding: 1.2rem;
+  }
+
+  .system-card-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.5rem;
+  }
+
+  .system-card p {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--mid);
+  }
+
+  /* pipeline steps */
+  .step-list {
+    margin: 1.5rem 0;
+    counter-reset: step;
+  }
+
+  .step-item {
+    display: flex;
+    gap: 1.2rem;
+    margin-bottom: 1.2rem;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: white;
+    background: var(--red);
+    width: 1.8rem;
+    height: 1.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .step-content h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--black);
+    margin-bottom: 0.3rem;
+  }
+
+  .step-content p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--mid);
+  }
+
+  /* results */
+  .results-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .result-box {
+    border: 1px solid var(--border);
+    padding: 1.2rem;
+  }
+
+  .result-box-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--light);
+    margin-bottom: 0.5rem;
+  }
+
+  .result-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: var(--red);
+    line-height: 1.1;
+    margin-bottom: 0.3rem;
+  }
+
+  .result-desc {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--mid);
+  }
+
+  .context-block {
+    border-top: 2px solid var(--black);
+    border-bottom: 2px solid var(--black);
+    padding: 2rem 0;
+    margin: 3rem 0;
+  }
+
+  .context-block h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    color: var(--black);
+  }
+
+  .context-block p {
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: var(--mid);
+    margin-bottom: 0.8rem;
+  }
+
+  .citation-block {
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    margin-top: 4rem;
+  }
+
+  .cite-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--light);
+    margin-bottom: 0.8rem;
+  }
+
+  .cite-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    color: var(--mid);
+  }
+
+  .paper-nav {
+    border-top: 1px solid var(--border);
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .nav-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--light);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-link:hover { color: var(--red); }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 600px) {
+    .paper-header, .paper-body { padding-left: 1.2rem; padding-right: 1.2rem; }
+    .results-pair { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html" class="topbar-home">Nagesh Yadav</a>
+  <span class="topbar-label">Publications</span>
+</div>
+
+<header class="paper-header fade-in">
+  <div class="paper-tag">iHCI 2010 · Conference Paper · Multidisciplinary</div>
+  <h1 class="paper-title">Wearable Absolute 6 DOF Exercise Training System for Post Stroke Rehabilitation</h1>
+  <div class="paper-authors"><span>Nagesh Yadav</span> · Chris Bleakley · Olive Lennon</div>
+  <div class="paper-authors" style="margin-top:0.3rem;">UCD Complex and Adaptive Systems Laboratory · Stroke Rehabilitation Unit, Baggot Street Community Hospital, Dublin 4</div>
+  <div class="paper-meta-row">
+    <div class="meta-item">
+      <span class="meta-key">Published</span>
+      <span class="meta-val">2 September 2010</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-key">Conference</span>
+      <span class="meta-val">4th iHCI · Dublin City University</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-key">Affiliation (clinical)</span>
+      <span class="meta-val">Baggot St Community Hospital, Dublin 4</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-key">Funding</span>
+      <span class="meta-val">SFI Grant 07/SRC/I1169</span>
+    </div>
+  </div>
+</header>
+
+<main class="paper-body">
+
+  <div class="abstract-box fade-in">
+    <p>This paper introduces a multidisciplinary system for home-based stroke rehabilitation. The proposed system uses a wearable 6-DOF motion capture unit combining inertial measurement units and ultrasonic acoustic sensors to capture 3D position and orientation during exercise. It performs automated assessment of exercise quality and delivers real-time corrective audio-visual feedback, enabling task-specific motor relearning without continuous therapist supervision.</p>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">01 / Clinical Problem</div>
+    <h2 class="section-title">Stroke Rehabilitation in Ireland and the Technology Gap</h2>
+    <p class="body-text">Stroke is the main cause of adult acquired disability worldwide. In Ireland at the time of this work, over 30,000 survivors were living with residual disability. Of those, 48% had hemiparesis and 22% could not walk independently. A national audit had recently found that stroke services were overburdened and average inpatient stays were being cut short, pushing the need for effective home rehabilitation.</p>
+    <p class="body-text">The clinical collaborator on this paper, Olive Lennon, worked at the Stroke Rehabilitation Unit at Baggot Street Community Hospital in Dublin 4. That grounding in clinical reality shaped what the system needed to do. It could not require a lab environment. It had to be wearable and ambulatory. It needed to adapt to patients with very different levels of impairment. And it had to be safe and understandable enough for a patient to use at home without a physiotherapist in the room.</p>
+    <p class="body-text">Existing commercial options at the time were either too expensive, required optical cameras with line-of-sight constraints, or relied on magnetometers that performed poorly near the ferrous building materials common in Irish domestic environments.</p>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">02 / System Architecture</div>
+    <h2 class="section-title">Four Functional Units Working Together</h2>
+
+    <div class="system-grid fade-in">
+      <div class="system-card">
+        <div class="system-card-title">Motion Tracking Unit</div>
+        <p>Wearable unit per body segment: one IMU plus one ultrasonic receiver. IMU provides dead reckoning; ultrasonic provides absolute position when line of sight exists. Together: 6-DOF capture of 3D position and orientation.</p>
+      </div>
+      <div class="system-card">
+        <div class="system-card-title">Therapy Management</div>
+        <p>Clinician defines exercise programme including repetition counts, difficulty levels and target motion templates. System stores a state-space model of the correctly performed exercise for comparison.</p>
+      </div>
+      <div class="system-card">
+        <div class="system-card-title">Automated Assessment</div>
+        <p>Kinematic parameters (joint angles, limb positions) are extracted in real time and compared against the stored template using a scale-invariant state space model.</p>
+      </div>
+      <div class="system-card">
+        <div class="system-card-title">Advisory Feedback</div>
+        <p>Audio beep increases in tone as the limb deviates from the target trajectory. Animation highlights the specific body part responsible for the deviation. Patient adjusts in next trial.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">03 / Motion Tracking</div>
+    <h2 class="section-title">How Position and Orientation Are Captured</h2>
+    <p class="body-text">The sensor placement follows a 15-segment Hanavan body model. A belt around the waist carries three ultrasonic transmitters and inertial units, forming the fixed global frame of reference. Sensor units on limbs each contain an IMU and an ultrasonic receiver.</p>
+
+    <div class="step-list fade-in">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Calibration</h4>
+          <p>Limb lengths measured and sensors calibrated for axis alignment relative to limb local frame. Orientation of inter-sensor vector computed and stored.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Ultrasonic Ranging</h4>
+          <p>FHSS signals from waist transmitters allow time-of-flight measurement to each limb receiver. Frequency hopping reduces multipath and reverberation errors. Range accuracy below 2 mm.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>3D Position from Ranges</h4>
+          <p>When all three transmitters have line of sight, trilateration gives 3D coordinates of each sensor board relative to the belt frame.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Orientation via Inverse Kinematics</h4>
+          <p>Known sensor positions on limbs and known segment lengths allow Euler angles (roll, pitch, yaw) to be computed via the rotation matrix that maps sensor positions to limb axes.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Occlusion Fallback</h4>
+          <p>During non-line-of-sight periods, accelerometer data is double-integrated from the last known position. Effective for short occlusions; errors grow for longer gaps.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">04 / Results</div>
+    <h2 class="section-title">Simulation Accuracy for Forearm Tracking</h2>
+    <p class="body-text">Elbow flexion-extension and forearm pronation-supination were simulated in MATLAB for 1000 different positions and orientations. A sensitivity analysis included 10 degrees of error in sensor placement.</p>
+
+    <div class="results-pair fade-in">
+      <div class="result-box">
+        <div class="result-box-title">3D coordinate error (no placement error)</div>
+        <div class="result-number">&lt;5 mm</div>
+        <div class="result-desc">In 95% of cases, with ultrasonic range accuracy of 1.4 mm RMS</div>
+      </div>
+      <div class="result-box">
+        <div class="result-box-title">Orientation error (no placement error)</div>
+        <div class="result-number">&lt;1.5 deg</div>
+        <div class="result-desc">In 88% of cases. With 10 degree placement error, position accuracy drops by only 2%</div>
+      </div>
+    </div>
+
+    <p class="body-text">The system shows the expected degradation with sensor placement error, but remains clinically useful. For rehabilitation exercises, an error of five degrees in orientation is considered acceptable, and the results are well within that for the large majority of positions tested.</p>
+  </div>
+
+  <div class="section fade-in">
+    <div class="section-label">05 / Bigger Picture</div>
+    <h2 class="section-title">Technology for Clinical Access</h2>
+    <p class="body-text">This is the foundational paper of the PhD research programme. It defines why the technical work matters. Every subsequent paper on Kalman filtering, sensor fusion and magnetic distortion compensation exists to make this system reliable enough to work in a patient's home, not just in a UCD laboratory.</p>
+    <p class="body-text">The clinical insight from Baggot Street gave the engineering a target. A system accurate to 5 mm and 1.5 degrees, running without GPS or an optical lab setup, on hardware small enough to wear, with feedback a patient can act on in real time. That specification drove the choice of ultrasonic ranging over other technologies, the focus on IMU dead reckoning quality during occlusion, and the need for robust orientation estimation in magnetically distorted indoor environments.</p>
+
+    <div class="context-block">
+      <h3>Sit-to-stand: the target exercise</h3>
+      <p>The system was designed around the sit-to-stand exercise. This movement is critical to functional independence after stroke. It requires coordinated timing between hip and knee extension, and existing literature shows that temporal characteristics of these angular displacements are clinically meaningful indicators of recovery. The system extracts exactly these features and compares them to a template captured under therapist supervision.</p>
+      <p>The clinical trial for sit-to-stand training was planned as future work. The motion tracking accuracy reported in simulation was intended to be validated with actual patients in collaboration with the Baggot Street team.</p>
+    </div>
+  </div>
+
+  <div class="citation-block fade-in">
+    <div class="cite-label">Citation</div>
+    <div class="cite-text">
+      Yadav, N., Bleakley, C. and Lennon, O. (2010). Wearable Absolute 6 DOF Exercise Training System for Post Stroke Rehabilitation. In <em>4th Irish Human Computer Interaction Conference (iHCI)</em>, Dublin City University, 2-3 September 2010.<br>
+      UCD Research Repository: <a href="http://hdl.handle.net/10197/3861" style="color:var(--red);" target="_blank">hdl.handle.net/10197/3861</a>
+    </div>
+  </div>
+
+</main>
+
+<nav class="paper-nav">
+  <a href="paper_dual_imu_2011.html" class="nav-link">&larr; Next paper (2011)</a>
+  <a href="paper_magnetic_distortion_2014.html" class="nav-link">2014 paper &rarr;</a>
+</nav>
+
+<script>
+  const els = document.querySelectorAll('.fade-in');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  els.forEach(e => obs.observe(e));
+</script>
+
+</body>
+</html>
